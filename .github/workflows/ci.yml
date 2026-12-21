@@ -74,6 +74,7 @@ jobs:
         env:
           CHEF_LICENSE: accept-no-persist
           CHEF_PRODUCT_NAME: cinc
+          KITCHEN_GLOBAL_YAML: .github/kitchen-vagrant.yml
         with:
           suite: ${{ matrix.suite }}
           os: ${{ matrix.os }}
