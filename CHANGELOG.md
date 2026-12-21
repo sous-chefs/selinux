@@ -12,6 +12,13 @@ This file is used to list changes made in each version of the selinux cookbook.
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [7.0.1](https://github.com/sous-chefs/selinux/compare/v7.0.0...v7.0.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ci:** trust the Cinc package CA in older Debian and Oracle guests ([61250e6](https://github.com/sous-chefs/selinux/commit/61250e63da069598fe01d5ee358a326e3b8cf696))
+
 ## [7.0.0](https://github.com/sous-chefs/selinux/compare/v6.2.5...v7.0.0) (2026-11-12)
 
 
