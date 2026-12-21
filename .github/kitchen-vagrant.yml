@@ -1,0 +1,5 @@
+---
+# Each runner tests one VM. Avoid hanging on the VirtualBox shared folder
+# for an empty package cache that no subsequent instance will reuse.
+driver:
+  cache_directory: false
