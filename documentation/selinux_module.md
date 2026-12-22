@@ -44,6 +44,32 @@ end
 
 ## Usage
 
+### Updating a compiled module in place
+
+`selinux_module :install` skips modules already installed under the same name.
+To replace a compiled policy without removing the active module first, put
+`my_application.pp` in your cookbook's `files/default` directory. On a host
+with `semodule` installed, notify it when the staged file changes.
+
+```ruby
+policy = ::File.join(Chef::Config[:file_cache_path], 'my_application.pp')
+
+execute 'install my_application policy' do
+  command ['semodule', '--install', policy]
+  action :nothing
+end
+
+cookbook_file policy do
+  source 'my_application.pp'
+  notifies :run, 'execute[install my_application policy]', :immediately
+end
+```
+
+Only changes to the staged file trigger installation. If installation fails
+or someone removes the module, Chef skips installation on subsequent runs.
+To retry, correct the problem, delete the staged copy from the Chef cache
+and converge again.
+
 ### Managing SELinux Modules (`selinux_module`)
 
 Consider the following steps to obtain a `.te` file, the rule description format employed on SELinux
