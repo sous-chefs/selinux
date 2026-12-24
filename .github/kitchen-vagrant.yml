@@ -8,5 +8,6 @@ driver:
 
 # SELinux state changes reboot the guest. Allow SSH to return after relabelling.
 transport:
+  max_wait_until_ready: 60
   connection_retries: 12
   connection_retry_sleep: 5

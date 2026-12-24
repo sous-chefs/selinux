@@ -96,8 +96,12 @@ jobs:
               exit 0
             fi
             [[ "$attempt" == 1 ]]
+            grep -Fq "Creating <$INSTANCE>" "$log"
             grep -Fq 'Failed to complete #create action' "$log"
             grep -Fq 'Timed out while waiting for the machine to boot' "$log"
             echo '::warning::Vagrant guest boot timed out. Retrying once.'
-            VBoxManage list runningvms || true
+            # A failed create has no Kitchen hostname, so kitchen destroy skips this VM.
+            root=".kitchen/kitchen-vagrant/$INSTANCE"
+            [[ -f "$root/Vagrantfile" && -s "$root/.vagrant/machines/default/virtualbox/id" ]]
+            (cd "$root" && vagrant destroy -f default)
           done
