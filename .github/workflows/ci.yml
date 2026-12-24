@@ -72,6 +72,7 @@ jobs:
         if: startsWith(matrix.os, 'debian-') || startsWith(matrix.os, 'oracle-') || matrix.os == 'ubuntu-2004'
         run: echo 'KITCHEN_LOCAL_YAML=.github/kitchen-cinc.yml' >> "$GITHUB_ENV"
       - name: test-kitchen
+        timeout-minutes: 45
         shell: bash
         env:
           CHEF_LICENSE: accept-no-persist
@@ -81,12 +82,22 @@ jobs:
         run: |
           set -eo pipefail
           log="$RUNNER_TEMP/kitchen-test.log"
-          if kitchen test "$INSTANCE" 2>&1 | tee "$log"; then
-            exit 0
-          fi
-          # Only recreate a guest that failed to boot. Never retry a cookbook or verifier failure.
-          grep -Fq 'Failed to complete #create action' "$log"
-          grep -Fq 'Timed out while waiting for the machine to boot' "$log"
-          echo '::warning::Vagrant guest boot timed out. Retrying once with a fresh VM.'
-          VBoxManage list runningvms || true
-          kitchen test "$INSTANCE"
+          for attempt in 1 2; do
+            if kitchen test "$INSTANCE" 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            # Vagrant sometimes powers off an already stopped VM after a passing verify.
+            if grep -Fq "Finished verifying <$INSTANCE>" "$log" &&
+               grep -Fq 'Failed to complete #destroy action' "$log" &&
+               grep -Eq 'Command: \["controlvm", "[0-9a-f-]+", "poweroff"\]' "$log" &&
+               grep -Eq "VBoxManage: error: Machine '[0-9a-f-]+' is not currently running\\." "$log"; then
+              echo '::warning::VirtualBox reported an already stopped VM. Retrying cleanup only.'
+              kitchen destroy "$INSTANCE"
+              exit 0
+            fi
+            [[ "$attempt" == 1 ]]
+            grep -Fq 'Failed to complete #create action' "$log"
+            grep -Fq 'Timed out while waiting for the machine to boot' "$log"
+            echo '::warning::Vagrant guest boot timed out. Retrying once.'
+            VBoxManage list runningvms || true
+          done
