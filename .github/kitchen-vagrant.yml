@@ -3,3 +3,10 @@
 # for an empty package cache that no subsequent instance will reuse.
 driver:
   cache_directory: false
+  # Hosted VirtualBox guests can take longer than Vagrant's five-minute default.
+  boot_timeout: 600
+
+# SELinux state changes reboot the guest. Allow SSH to return after relabelling.
+transport:
+  connection_retries: 12
+  connection_retry_sleep: 5
