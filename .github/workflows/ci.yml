@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   lint-unit:
-    uses: sous-chefs/.github/.github/workflows/lint-unit.yml@v9.0.4
+    uses: sous-chefs/.github/.github/workflows/lint-unit.yml@v9.0.5
     with:
       gems: berkshelf
     permissions:
@@ -67,7 +67,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v7
       - name: Install Chef
-        uses: sous-chefs/.github/.github/actions/install-workstation@v9.0.4
+        uses: sous-chefs/.github/.github/actions/install-workstation@v9.0.5
       - name: Use the runner's Cinc root CA on older Vagrant boxes
         if: startsWith(matrix.os, 'debian-') || startsWith(matrix.os, 'oracle-') || matrix.os == 'ubuntu-2004'
         run: echo 'KITCHEN_LOCAL_YAML=.github/kitchen-cinc.yml' >> "$GITHUB_ENV"
